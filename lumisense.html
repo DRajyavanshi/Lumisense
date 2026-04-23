@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LumiSense — Feel, Not Just Exist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cosmic-latte: #FFF8E7;
+    --midnight: #020035;
+    --ocean: #148BE6;
+    --sky: #B5CAE9;
+    --coffee: #4B371C;
+    --mocha: #3C280D;
+    --teal: #006D58;
+    --forest: #002D04;
+    --violet: #710193;
+    --purple: #A32CC4;
+    --mauve: #7A4988;
+    --lavender: #E39FF6;
+    --coral: #F88379;
+    --cherry: #FFB7C5;
+    --salmon: #FE7B7C;
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-sans: 'Jost', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--cosmic-latte);
+    color: var(--midnight);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+  }
+
+  /* ========== SCREENS ========== */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ========== HOME ========== */
+  #home {
+    background: var(--cosmic-latte);
+  }
+  .home-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .home-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .home-orb:nth-child(1) { width: 500px; height: 500px; background: var(--lavender); top: -100px; left: -100px; animation-delay: 0s; }
+  .home-orb:nth-child(2) { width: 400px; height: 400px; background: var(--cherry); top: 50%; right: -80px; animation-delay: -4s; }
+  .home-orb:nth-child(3) { width: 350px; height: 350px; background: var(--sky); bottom: -80px; left: 30%; animation-delay: -8s; }
+
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, 20px) scale(1.05); }
+  }
+
+  .home-content { position: relative; z-index: 2; text-align: center; }
+  .lumi-logo {
+    font-family: var(--font-serif);
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--midnight);
+    line-height: 1;
+  }
+  .lumi-logo span {
+    color: var(--mauve);
+    font-style: italic;
+  }
+  .home-tagline {
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mauve);
+    margin-top: 0.6rem;
+    opacity: 0.8;
+    font-weight: 200;
+  }
+  .home-prompt {
+    margin-top: 3.5rem;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: #555;
+    letter-spacing: 0.05em;
+  }
+  .emotion-buttons {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    max-width: 540px;
+  }
+  .emotion-btn {
+    border: none;
+    padding: 0.75rem 1.8rem;
+    border-radius: 50px;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(10px);
+  }
+  .emotion-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+
+  .btn-anxiety { background: rgba(20, 139, 230, 0.15); color: var(--midnight); border: 1px solid rgba(20,139,230,0.3); }
+  .btn-anxiety:hover { background: rgba(20, 139, 230, 0.25); }
+  .btn-unsafe { background: rgba(0,109,88,0.15); color: var(--forest); border: 1px solid rgba(0,109,88,0.3); }
+  .btn-unsafe:hover { background: rgba(0,109,88,0.25); }
+  .btn-sadness { background: rgba(248,131,121,0.15); color: #8B3A3A; border: 1px solid rgba(248,131,121,0.3); }
+  .btn-sadness:hover { background: rgba(248,131,121,0.25); }
+  .btn-companion { background: rgba(114,1,147,0.1); color: var(--violet); border: 1px solid rgba(114,1,147,0.25); }
+  .btn-companion:hover { background: rgba(114,1,147,0.2); }
+
+  /* ========== ANXIETY SCREEN ========== */
+  #anxiety {
+    overflow: hidden;
+  }
+  .anxiety-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--midnight) 0%, #041a3a 40%, #0a3a6e 70%, #148BE6 100%);
+  }
+  .water-layer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60%;
+    opacity: 0.4;
+  }
+  .ripple-svg { width: 100%; height: 100%; }
+  @keyframes ripple1 {
+    0%,100% { d: path("M0,60 C200,20 400,100 600,60 C800,20 1000,100 1200,60 L1200,200 L0,200 Z"); }
+    50% { d: path("M0,80 C200,40 400,120 600,80 C800,40 1000,120 1200,80 L1200,200 L0,200 Z"); }
+  }
+  @keyframes ripple2 {
+    0%,100% { d: path("M0,40 C150,10 350,80 550,40 C750,10 950,80 1200,40 L1200,200 L0,200 Z"); }
+    50% { d: path("M0,55 C150,25 350,95 550,55 C750,25 950,95 1200,55 L1200,200 L0,200 Z"); }
+  }
+
+  .anxiety-content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 2rem;
+  }
+
+  /* Breathing circle */
+  .breath-container { position: relative; display: flex; align-items: center; justify-content: center; }
+  .breath-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(181,202,233,0.3);
+    animation: breathRingPulse 13s ease-in-out infinite;
+  }
+  .breath-ring:nth-child(1) { width: 180px; height: 180px; animation-delay: 0s; }
+  .breath-ring:nth-child(2) { width: 220px; height: 220px; animation-delay: 0.3s; border-color: rgba(181,202,233,0.15); }
+  .breath-ring:nth-child(3) { width: 260px; height: 260px; animation-delay: 0.6s; border-color: rgba(181,202,233,0.08); }
+
+  @keyframes breathRingPulse {
+    0%,100% { transform: scale(1); opacity: 0.5; }
+    38% { transform: scale(1.4); opacity: 1; }
+    53% { transform: scale(1.4); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.5; }
+  }
+
+  .breath-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(181,202,233,0.6) 0%, rgba(20,139,230,0.3) 60%, transparent 100%);
+    border: 1.5px solid rgba(181,202,233,0.8);
+    animation: breathCircle 13s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px rgba(20,139,230,0.4), inset 0 0 30px rgba(181,202,233,0.2);
+  }
+  @keyframes breathCircle {
+    0% { transform: scale(1); }
+    38% { transform: scale(1.7); } /* inhale 5s */
+    53% { transform: scale(1.7); } /* hold 3s */
+    84% { transform: scale(1); }   /* exhale 5s */
+    100% { transform: scale(1); }
+  }
+
+  .breath-label {
+    font-family: var(--font-serif);
+    font-size: 0.75rem;
+    color: var(--sky);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: breathLabel 13s ease-in-out infinite;
+    font-weight: 300;
+  }
+  @keyframes breathLabel {
+    0%,2% { content: 'Breathe in'; opacity: 1; }
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    37% { opacity: 1; }
+    39%,52% { opacity: 0; }
+    40% { opacity: 0; }
+    42%,43% { opacity: 1; }
+    53% { opacity: 1; }
+    55%,83% { opacity: 0; }
+    56% { opacity: 0; }
+    58% { opacity: 1; }
+    84%,100% { opacity: 1; }
+  }
+
+  .breath-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    letter-spacing: 0.05em;
+    font-style: italic;
+    font-weight: 300;
+    max-width: 400px;
+    line-height: 1.8;
+  }
+
+  /* Grounding technique */
+  .grounding-phase {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    padding: 2rem;
+  }
+  .grounding-phase.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .grounding-number {
+    font-family: var(--font-serif);
+    font-size: clamp(3.5rem, 10vw, 6rem);
+    color: rgba(181,202,233,0.25);
+    position: absolute;
+    font-weight: 300;
+  }
+  .grounding-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    letter-spacing: 0.08em;
+    font-weight: 300;
+    font-style: italic;
+    z-index: 1;
+    line-height: 2;
+    max-width: 500px;
+  }
+
+  /* Phrases */
+  .phrases-phase {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+  }
+  .phrases-phase.show { opacity: 1; pointer-events: all; }
+  .phrase-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 3.5vw, 2rem);
+    color: rgba(255,255,255,0.92);
+    text-align: center;
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    padding: 0 2rem;
+    animation: phraseFloat 4s ease-in-out infinite;
+  }
+  @keyframes phraseFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .back-btn {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    padding: 0.6rem 1.6rem;
+    border-radius: 50px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+  /* ========== UNSAFE SCREEN ========== */
+  #unsafe { overflow: hidden; }
+  .unsafe-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--mocha) 0%, #2a1a0a 30%, var(--forest) 60%, #001a05 100%);
+    overflow: hidden;
+  }
+  .leaf {
+    position: absolute;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    user-select: none;
+    opacity: 0.85;
+  }
+  .leaf:hover { transform: scale(1.2) rotate(10deg); }
+  .leaf-svg { filter: drop-shadow(0 0 8px rgba(0,109,88,0.5)); }
+  @keyframes leafSway {
+    0%,100% { transform: rotate(-3deg) translateY(0px); }
+    50% { transform: rotate(3deg) translateY(-5px); }
+  }
+  .leaf:nth-child(odd) { animation: leafSway 4s ease-in-out infinite; }
+  .leaf:nth-child(even) { animation: leafSway 5s ease-in-out infinite reverse; }
+
+  @keyframes bloom {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.5); filter: drop-shadow(0 0 20px rgba(0,180,120,0.8)); }
+    100% { transform: scale(1.2); }
+  }
+  .leaf.bloomed { animation: bloom 0.6s ease forwards; }
+
+  .unsafe-content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 2rem;
+  }
+
+  /* Nature breath circle for unsafe */
+  .nature-breath {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,180,120,0.5) 0%, rgba(0,109,88,0.3) 60%, transparent 100%);
+    border: 1.5px solid rgba(0,180,120,0.7);
+    animation: breathCircle 13s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px rgba(0,109,88,0.5), inset 0 0 30px rgba(0,180,120,0.2);
+    position: relative;
+    z-index: 2;
+  }
+  .nature-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,180,120,0.3);
+    animation: breathRingPulse 13s ease-in-out infinite;
+  }
+  .nature-ring:nth-child(1) { width: 180px; height: 180px; }
+  .nature-ring:nth-child(2) { width: 220px; height: 220px; animation-delay: 0.3s; border-color: rgba(0,180,120,0.15); }
+
+  .nature-breath-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    letter-spacing: 0.05em;
+    font-style: italic;
+    font-weight: 300;
+    max-width: 400px;
+    line-height: 1.8;
+  }
+
+  /* ========== SADNESS SCREEN ========== */
+  #sadness { overflow: hidden; }
+  .sadness-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--sky) 0%, #d4e8f5 40%, #eef5fa 100%);
+    overflow: hidden;
+  }
+
+  /* Cherry blossom tree */
+  .blossom-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .tree-svg {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0.6;
+  }
+
+  .petal {
+    position: absolute;
+    width: 12px; height: 10px;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-20px) rotate(0deg) translateX(0px); opacity: 0.8; }
+    50% { transform: translateY(50vh) rotate(180deg) translateX(30px); opacity: 0.6; }
+    100% { transform: translateY(100vh) rotate(360deg) translateX(-20px); opacity: 0; }
+  }
+
+  .sadness-content {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .exist-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--mauve);
+    font-style: italic;
+    letter-spacing: 0.08em;
+    font-weight: 300;
+  }
+  .emotional-container {
+    position: relative;
+    width: min(500px, 90vw);
+    min-height: 120px;
+    background: rgba(255,255,255,0.35);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(163, 44, 196, 0.2);
+    border-radius: 20px;
+    padding: 1.5rem;
+    overflow: hidden;
+    cursor: text;
+  }
+  .emotional-textarea {
+    width: 100%;
+    min-height: 80px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.8;
+    resize: none;
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 2;
+  }
+  .emotional-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    color: rgba(122,73,136,0.5);
+    font-style: italic;
+    pointer-events: none;
+    text-align: center;
+    transition: opacity 0.3s;
+    width: 80%;
+  }
+  .particle {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: particleFloat 3s ease-out forwards;
+    z-index: 3;
+  }
+  @keyframes particleFloat {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.9; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  /* ========== COMPANION SCREEN ========== */
+  #companion { background: var(--cosmic-latte); }
+  .companion-content {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  /* Cat */
+  .cat-stage {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cat-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(218,165,32,0.2) 0%, transparent 70%);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+  .cat-svg { cursor: pointer; transition: transform 0.3s ease; }
+  .cat-svg:hover { transform: scale(1.05); }
+  .cat-eye {
+    animation: slowBlink 6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes slowBlink {
+    0%,45%,55%,100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.05); }
+  }
+  .cat-tail {
+    transform-origin: 50% 10%;
+    animation: tailCurl 4s ease-in-out infinite;
+  }
+  @keyframes tailCurl {
+    0%,100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  .cat-breathe { animation: catBreath 4s ease-in-out infinite; transform-origin: center bottom; }
+  @keyframes catBreath {
+    0%,100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.03); }
+  }
+
+  /* Chat */
+  .chat-area {
+    width: min(480px, 92vw);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .messages {
+    height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122,73,136,0.2) transparent;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 0.75rem 1.1rem;
+    border-radius: 18px;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: msgSlide 0.4s ease out;
+  }
+  @keyframes msgSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-cat {
+    background: rgba(255,248,231,0.9);
+    border: 1px solid rgba(122,73,136,0.15);
+    color: var(--midnight);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .msg-user {
+    background: rgba(122,73,136,0.12);
+    border: 1px solid rgba(122,73,136,0.2);
+    color: var(--midnight);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-input-row {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(122,73,136,0.2);
+    border-radius: 50px;
+    padding: 0.7rem 1.2rem;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--midnight);
+    outline: none;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s;
+  }
+  .chat-input:focus { border-color: rgba(122,73,136,0.4); }
+  .chat-input::placeholder { color: rgba(0,0,53,0.3); font-style: italic; }
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--mauve);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--purple); transform: scale(1.05); }
+  .send-btn svg { color: white; }
+
+  .thinking-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--mauve);
+    animation: thinkBounce 0.8s ease-in-out infinite;
+    margin: 0 2px;
+  }
+  .thinking-dot:nth-child(2) { animation-delay: 0.15s; }
+  .thinking-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes thinkBounce {
+    0%,100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ========== TRANSITIONS ========== */
+  .fade-enter { animation: fadeIn 0.8s ease forwards; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== PHASE LABEL ========== */
+  .phase-label {
+    position: absolute;
+    top: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    font-weight: 200;
+    z-index: 20;
+  }
+
+  /* Companion header */
+  .companion-header {
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    color: var(--mauve);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  /* Unsafe phrases specific */
+  .unsafe-phrases .phrase-text { color: rgba(220, 255, 230, 0.92); }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="home-bg">
+    <div class="home-orb"></div>
+    <div class="home-orb"></div>
+    <div class="home-orb"></div>
+  </div>
+  <div class="home-content fade-enter">
+    <div class="lumi-logo">Lumi<span>Sense</span></div>
+    <div class="home-tagline">Feel, not just exist</div>
+    <p class="home-prompt">How are you feeling right now?</p>
+    <div class="emotion-buttons">
+      <button class="emotion-btn btn-anxiety" onclick="showScreen('anxiety')">Anxious</button>
+      <button class="emotion-btn btn-unsafe" onclick="showScreen('unsafe')">Unsafe / Triggered</button>
+      <button class="emotion-btn btn-sadness" onclick="showScreen('sadness')">Sad / Drained</button>
+      <button class="emotion-btn btn-companion" onclick="showScreen('companion')">Talk to companion</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANXIETY SCREEN -->
+<div class="screen" id="anxiety">
+  <div class="anxiety-bg"></div>
+  <!-- Water ripples -->
+  <svg class="water-layer" style="position:absolute;bottom:0;left:0;right:0;height:50%;" viewBox="0 0 1200 200" preserveAspectRatio="none">
+    <path fill="rgba(20,139,230,0.2)" d="M0,60 C200,20 400,100 600,60 C800,20 1000,100 1200,60 L1200,200 L0,200 Z">
+      <animate attributeName="d" dur="4s" repeatCount="indefinite"
+        values="M0,60 C200,20 400,100 600,60 C800,20 1000,100 1200,60 L1200,200 L0,200 Z;
+                M0,80 C200,40 400,120 600,80 C800,40 1000,120 1200,80 L1200,200 L0,200 Z;
+                M0,60 C200,20 400,100 600,60 C800,20 1000,100 1200,60 L1200,200 L0,200 Z"/>
+    </path>
+    <path fill="rgba(181,202,233,0.15)" d="M0,40 C150,10 350,80 550,40 C750,10 950,80 1200,40 L1200,200 L0,200 Z">
+      <animate attributeName="d" dur="6s" repeatCount="indefinite"
+        values="M0,40 C150,10 350,80 550,40 C750,10 950,80 1200,40 L1200,200 L0,200 Z;
+                M0,55 C150,25 350,95 550,55 C750,25 950,95 1200,55 L1200,200 L0,200 Z;
+                M0,40 C150,10 350,80 550,40 C750,10 950,80 1200,40 L1200,200 L0,200 Z"/>
+    </path>
+    <path fill="rgba(2,0,53,0.3)" d="M0,100 C300,70 600,130 900,100 C1050,85 1150,110 1200,100 L1200,200 L0,200 Z">
+      <animate attributeName="d" dur="8s" repeatCount="indefinite"
+        values="M0,100 C300,70 600,130 900,100 C1050,85 1150,110 1200,100 L1200,200 L0,200 Z;
+                M0,115 C300,85 600,145 900,115 C1050,100 1150,125 1200,115 L1200,200 L0,200 Z;
+                M0,100 C300,70 600,130 900,100 C1050,85 1150,110 1200,100 L1200,200 L0,200 Z"/>
+    </path>
+  </svg>
+
+  <div class="phase-label" id="anxiety-phase-label">Breathing</div>
+
+  <!-- Breathing phase -->
+  <div class="anxiety-content" id="anxiety-breath-phase">
+    <div class="breath-container">
+      <div class="breath-ring"></div>
+      <div class="breath-ring"></div>
+      <div class="breath-ring"></div>
+      <div class="breath-circle">
+        <span class="breath-label" id="breath-label-text">Breathe in</span>
+      </div>
+    </div>
+    <div class="breath-text">
+      "Breathe in slowly… hold… and release."<br>
+      <span style="opacity:0.6;font-size:0.9em">"Let's take this one breath at a time."</span>
+    </div>
+  </div>
+
+  <!-- Grounding phase -->
+  <div class="grounding-phase" id="anxiety-grounding">
+    <div class="grounding-number" id="grounding-number">5</div>
+    <div class="grounding-text" id="grounding-text">Name 5 things you can see right now</div>
+  </div>
+
+  <!-- Phrases phase -->
+  <div class="phrases-phase" id="anxiety-phrases">
+    <div class="phrase-text" id="phrase-display-anxiety">"You're safe right now."</div>
+  </div>
+
+  <button class="back-btn" onclick="showScreen('home')">← return</button>
+</div>
+
+<!-- UNSAFE SCREEN -->
+<div class="screen" id="unsafe">
+  <div class="unsafe-bg" id="unsafe-bg"></div>
+
+  <div class="phase-label" id="unsafe-phase-label">Breathing</div>
+
+  <!-- Nature breathing -->
+  <div class="anxiety-content" id="unsafe-breath-phase">
+    <div class="breath-container" style="position:relative">
+      <div class="nature-ring"></div>
+      <div class="nature-ring"></div>
+      <div class="nature-breath">
+        <span class="breath-label" style="color:rgba(0,230,150,0.9)">Breathe in</span>
+      </div>
+    </div>
+    <div class="nature-breath-text">
+      "Breathe in slowly… hold… and release."<br>
+      <span style="opacity:0.6;font-size:0.9em">"Let's take this one breath at a time."</span>
+    </div>
+  </div>
+
+  <!-- Grounding phase unsafe -->
+  <div class="grounding-phase" id="unsafe-grounding" style="--num-color: rgba(0,180,100,0.2)">
+    <div class="grounding-number" id="unsafe-grounding-number" style="color:rgba(0,230,130,0.2)">5</div>
+    <div class="grounding-text" id="unsafe-grounding-text" style="color:rgba(220,255,230,0.9)">Name 5 things you can see right now</div>
+  </div>
+
+  <!-- Phrases phase unsafe -->
+  <div class="phrases-phase unsafe-phrases" id="unsafe-phrases">
+    <div class="phrase-text" id="phrase-display-unsafe">"You're safe here."</div>
+  </div>
+
+  <button class="back-btn" onclick="showScreen('home')">← return</button>
+</div>
+
+<!-- SADNESS SCREEN -->
+<div class="screen" id="sadness">
+  <div class="sadness-bg"></div>
+  <div class="blossom-scene" id="blossom-scene">
+    <!-- Tree SVG -->
+    <svg class="tree-svg" width="320" height="380" viewBox="0 0 320 380">
+      <!-- trunk -->
+      <path d="M160,380 L160,180 C160,180 155,160 148,140 C142,120 138,100 142,80" stroke="#8B5E3C" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <!-- branches -->
+      <path d="M160,220 C130,200 100,180 80,160" stroke="#8B5E3C" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M160,200 C185,175 210,155 230,130" stroke="#8B5E3C" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M155,175 C140,155 125,135 115,115" stroke="#8B5E3C" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path d="M160,190 C175,165 190,145 200,120" stroke="#8B5E3C" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path d="M148,140 C130,120 115,100 105,80" stroke="#8B5E3C" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.5"/>
+      <!-- blossoms -->
+      <circle cx="80" cy="155" r="28" fill="rgba(255,183,197,0.5)"/>
+      <circle cx="95" cy="138" r="22" fill="rgba(255,183,197,0.4)"/>
+      <circle cx="230" cy="125" r="30" fill="rgba(255,183,197,0.5)"/>
+      <circle cx="215" cy="108" r="22" fill="rgba(255,183,197,0.4)"/>
+      <circle cx="115" cy="110" r="25" fill="rgba(255,183,197,0.45)"/>
+      <circle cx="200" cy="115" r="20" fill="rgba(255,183,197,0.4)"/>
+      <circle cx="142" cy="80" r="35" fill="rgba(255,183,197,0.5)"/>
+      <circle cx="125" cy="65" r="28" fill="rgba(255,183,197,0.4)"/>
+      <circle cx="160" cy="60" r="25" fill="rgba(255,183,197,0.45)"/>
+      <circle cx="105" cy="78" r="22" fill="rgba(255,183,197,0.35)"/>
+    </svg>
+  </div>
+
+  <div class="sadness-content">
+    <div class="exist-text">"You're allowed to just exist."</div>
+    <div class="emotional-container" id="emotional-container">
+      <div class="emotional-hint" id="emotional-hint">type anything… or just tap here</div>
+      <textarea class="emotional-textarea" id="emotional-textarea"
+        style="color: var(--mauve);"
+        placeholder=""
+        oninput="onSadnessType(this)"
+        onclick="document.getElementById('emotional-hint').style.opacity='0'"
+        rows="3"></textarea>
+    </div>
+    <div style="font-family:var(--font-serif);font-size:0.75rem;color:rgba(122,73,136,0.5);font-style:italic;letter-spacing:0.1em">
+      your words turn to clouds
+    </div>
+  </div>
+
+  <button class="back-btn" style="color:rgba(100,50,120,0.6);border-color:rgba(100,50,120,0.2);background:rgba(255,255,255,0.3)" onclick="showScreen('home')">← return</button>
+</div>
+
+<!-- COMPANION SCREEN -->
+<div class="screen" id="companion">
+  <div class="companion-content">
+    <div class="companion-header">your companion</div>
+
+    <!-- Cat -->
+    <div class="cat-stage">
+      <div class="cat-glow"></div>
+      <svg class="cat-svg cat-breathe" id="cat-svg" width="120" height="130" viewBox="0 0 120 130" onclick="catBlink()">
+        <!-- body -->
+        <ellipse class="cat-breathe" cx="60" cy="95" rx="35" ry="30" fill="#1a1a1a"/>
+        <!-- head -->
+        <circle cx="60" cy="58" r="28" fill="#1a1a1a"/>
+        <!-- ears -->
+        <polygon points="38,36 30,12 50,32" fill="#1a1a1a"/>
+        <polygon points="82,36 90,12 70,32" fill="#1a1a1a"/>
+        <polygon points="40,34 34,18 50,31" fill="#2a1a2a"/>
+        <polygon points="80,34 86,18 70,31" fill="#2a1a2a"/>
+        <!-- golden outline glow -->
+        <circle cx="60" cy="58" r="28" fill="none" stroke="rgba(218,165,32,0.4)" stroke-width="1.5"/>
+        <!-- eyes -->
+        <g class="cat-eye">
+          <ellipse cx="50" cy="56" rx="6" ry="7" fill="#2a1a1a"/>
+          <ellipse cx="50" cy="56" rx="3" ry="4" fill="#1a0a0a"/>
+          <circle cx="52" cy="54" r="1.5" fill="rgba(218,165,32,0.8)"/>
+        </g>
+        <g class="cat-eye">
+          <ellipse cx="70" cy="56" rx="6" ry="7" fill="#2a1a1a"/>
+          <ellipse cx="70" cy="56" rx="3" ry="4" fill="#1a0a0a"/>
+          <circle cx="72" cy="54" r="1.5" fill="rgba(218,165,32,0.8)"/>
+        </g>
+        <!-- nose -->
+        <path d="M57,64 L63,64 L60,67 Z" fill="#5a3a4a"/>
+        <!-- mouth -->
+        <path d="M56,67 Q60,71 64,67" stroke="#5a3a4a" stroke-width="1" fill="none"/>
+        <!-- whiskers -->
+        <line x1="30" y1="63" x2="52" y2="65" stroke="rgba(218,165,32,0.4)" stroke-width="0.8"/>
+        <line x1="28" y1="67" x2="52" y2="67" stroke="rgba(218,165,32,0.3)" stroke-width="0.8"/>
+        <line x1="68" y1="65" x2="90" y2="63" stroke="rgba(218,165,32,0.4)" stroke-width="0.8"/>
+        <line x1="68" y1="67" x2="92" y2="67" stroke="rgba(218,165,32,0.3)" stroke-width="0.8"/>
+        <!-- tail -->
+        <path class="cat-tail" d="M90,110 Q110,95 105,115 Q100,130 88,125" stroke="#1a1a1a" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <!-- paws -->
+        <ellipse cx="45" cy="122" rx="10" ry="6" fill="#1a1a1a"/>
+        <ellipse cx="75" cy="122" rx="10" ry="6" fill="#1a1a1a"/>
+      </svg>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-area">
+      <div class="messages" id="messages"></div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chat-input"
+          placeholder="say anything…"
+          onkeydown="if(event.key==='Enter') sendMessage()"/>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <button class="back-btn" style="color:rgba(0,0,53,0.4);border-color:rgba(0,0,53,0.15);background:rgba(255,248,231,0.6)" onclick="showScreen('home')">← return</button>
+</div>
+
+<script>
+// ============ SCREEN MANAGEMENT ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'anxiety') startAnxietyFlow();
+  if (id === 'unsafe') startUnsafeFlow();
+  if (id === 'sadness') startSadnessScene();
+  if (id === 'companion') initCompanion();
+}
+
+// ============ BREATH CYCLE LABEL ============
+function runBreathLabels(labelEl) {
+  const cycle = 13000;
+  const steps = [
+    [0, 'Breathe in'],
+    [5000, 'Hold'],
+    [8000, 'Release'],
+  ];
+  let start = null;
+  function frame(t) {
+    if (!start) start = t;
+    const elapsed = (t - start) % cycle;
+    let label = 'Breathe in';
+    for (const [time, text] of steps) {
+      if (elapsed >= time) label = text;
+    }
+    if (labelEl) labelEl.textContent = label;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ============ GROUNDING DATA ============
+const groundingSteps = [
+  { num: '5', text: 'Name 5 things you can see right now' },
+  { num: '4', text: 'Notice 4 things you can feel' },
+  { num: '3', text: 'Listen for 3 things you can hear' },
+  { num: '2', text: 'Identify 2 things you can smell' },
+  { num: '1', text: 'One thing you love to taste' },
+];
+
+const anxietyPhrases = [
+  '"You\'re safe right now."',
+  '"Nothing needs to be solved in this moment."',
+  '"It\'s okay to slow down."',
+  '"You\'re allowed to take space."',
+  '"Feel your feet on the ground."',
+  '"Relax your shoulders."',
+  '"Unclench your jaw."',
+];
+
+const unsafePhrases = [
+  '"You\'re safe right now."',
+  '"You\'re okay in this moment."',
+  '"Nothing is hurting you right now."',
+  '"This feeling will pass."',
+  '"I\'m here with you."',
+  '"You don\'t have to go through this alone."',
+  '"We can take this slowly."',
+  '"Stay with me."',
+];
+
+function startAnxietyFlow() {
+  const breathPhase = document.getElementById('anxiety-breath-phase');
+  const groundingPhase = document.getElementById('anxiety-grounding');
+  const phrasesPhase = document.getElementById('anxiety-phrases');
+  const phaseLabel = document.getElementById('anxiety-phase-label');
+  const labelEl = document.getElementById('breath-label-text');
+
+  breathPhase.style.opacity = '1';
+  breathPhase.style.pointerEvents = 'all';
+  groundingPhase.classList.remove('show');
+  phrasesPhase.classList.remove('show');
+  phaseLabel.textContent = 'Breathing';
+
+  runBreathLabels(labelEl);
+
+  // After 3 breath cycles (~39s) start grounding. Demo: 15s
+  setTimeout(() => {
+    breathPhase.style.opacity = '0';
+    breathPhase.style.pointerEvents = 'none';
+    phaseLabel.textContent = 'Grounding';
+    runGrounding('anxiety-grounding', 'grounding-number', 'grounding-text', () => {
+      groundingPhase.classList.remove('show');
+      phaseLabel.textContent = 'Rest';
+      runPhrases('anxiety-phrases', 'phrase-display-anxiety', anxietyPhrases);
+    });
+  }, 15000);
+}
+
+function startUnsafeFlow() {
+  buildLeaves();
+  const breathPhase = document.getElementById('unsafe-breath-phase');
+  const groundingPhase = document.getElementById('unsafe-grounding');
+  const phrasesPhase = document.getElementById('unsafe-phrases');
+  const phaseLabel = document.getElementById('unsafe-phase-label');
+
+  breathPhase.style.opacity = '1';
+  breathPhase.style.pointerEvents = 'all';
+  groundingPhase.classList.remove('show');
+  phrasesPhase.classList.remove('show');
+  phaseLabel.textContent = 'Breathing';
+
+  setTimeout(() => {
+    breathPhase.style.opacity = '0';
+    breathPhase.style.pointerEvents = 'none';
+    phaseLabel.textContent = 'Grounding';
+    runGrounding('unsafe-grounding', 'unsafe-grounding-number', 'unsafe-grounding-text', () => {
+      groundingPhase.classList.remove('show');
+      phaseLabel.textContent = 'Rest';
+      runPhrases('unsafe-phrases', 'phrase-display-unsafe', unsafePhrases);
+    });
+  }, 15000);
+}
+
+function runGrounding(phaseId, numId, textId, onDone) {
+  const phaseEl = document.getElementById(phaseId);
+  const numEl = document.getElementById(numId);
+  const textEl = document.getElementById(textId);
+  phaseEl.classList.add('show');
+
+  let i = 0;
+  function showStep() {
+    if (i >= groundingSteps.length) {
+      phaseEl.classList.remove('show');
+      setTimeout(onDone, 800);
+      return;
+    }
+    numEl.textContent = groundingSteps[i].num;
+    textEl.textContent = groundingSteps[i].text;
+    textEl.style.animation = 'none';
+    textEl.offsetHeight;
+    textEl.style.animation = 'fadeIn 0.8s ease forwards';
+    i++;
+    setTimeout(showStep, 7000);
+  }
+  showStep();
+}
+
+function runPhrases(phaseId, displayId, phrases) {
+  const phaseEl = document.getElementById(phaseId);
+  const displayEl = document.getElementById(displayId);
+  phaseEl.classList.add('show');
+
+  let idx = Math.floor(Math.random() * phrases.length);
+  displayEl.textContent = phrases[idx];
+  const interval = setInterval(() => {
+    let next = Math.floor(Math.random() * phrases.length);
+    while (next === idx) next = Math.floor(Math.random() * phrases.length);
+    idx = next;
+    displayEl.style.opacity = '0';
+    displayEl.style.transition = 'opacity 0.8s ease';
+    setTimeout(() => {
+      displayEl.textContent = phrases[idx];
+      displayEl.style.opacity = '1';
+    }, 800);
+  }, 5000);
+
+  // Store to clear on navigate
+  phaseEl._interval = interval;
+}
+
+// ============ LEAVES ============
+function buildLeaves() {
+  const bg = document.getElementById('unsafe-bg');
+  // Remove old leaves
+  bg.querySelectorAll('.leaf').forEach(l => l.remove());
+
+  const leafPositions = [
+    [8,15],[15,45],[5,70],[20,85],[75,10],[80,40],[85,65],[70,80],
+    [35,5],[50,90],[25,30],[60,20],[40,60],[55,75],[30,50]
+  ];
+
+  leafPositions.forEach(([x, y], i) => {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.style.left = x + '%';
+    leaf.style.top = y + '%';
+    leaf.style.animationDelay = (i * 0.3) + 's';
+    const size = 24 + Math.random() * 30;
+    const hue = Math.random() > 0.5 ? '#006D58' : '#002D04';
+    const hue2 = Math.random() > 0.5 ? '#4B371C' : '#3C280D';
+    const isNature = Math.random() > 0.4;
+    leaf.innerHTML = `<svg class="leaf-svg" width="${size}" height="${size*1.4}" viewBox="0 0 30 42">
+      <path d="M15,2 C15,2 28,15 26,28 C24,38 15,40 15,40 C15,40 6,38 4,28 C2,15 15,2 15,2 Z"
+        fill="${isNature ? hue : hue2}" opacity="0.9"/>
+      <path d="M15,5 Q18,20 15,38" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" fill="none"/>
+    </svg>`;
+    leaf.addEventListener('click', function() {
+      this.classList.add('bloomed');
+      setTimeout(() => this.classList.remove('bloomed'), 800);
+    });
+    bg.appendChild(leaf);
+  });
+}
+
+// ============ SADNESS SCENE ============
+function startSadnessScene() {
+  const scene = document.getElementById('blossom-scene');
+  // Remove old petals
+  scene.querySelectorAll('.petal').forEach(p => p.remove());
+
+  const colors = ['#FFB7C5','#FE7B7C','#F88379','#ffccd5'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = (5 + Math.random() * 85) + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width = (8 + Math.random() * 10) + 'px';
+    p.style.height = (6 + Math.random() * 8) + 'px';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.opacity = '0';
+    p.style.transform = `rotate(${Math.random() * 360}deg)`;
+    scene.appendChild(p);
+  }
+}
+
+// ============ PARTICLE SYSTEM ============
+function onSadnessType(textarea) {
+  const hint = document.getElementById('emotional-hint');
+  hint.style.opacity = '0';
+  const container = document.getElementById('emotional-container');
+  const rect = container.getBoundingClientRect();
+
+  // Spawn particles for each character
+  if (textarea.value.length % 2 === 0) {
+    for (let i = 0; i < 3; i++) {
+      spawnParticle(container);
+    }
+  }
+}
+
+function spawnParticle(container) {
+  const colors = ['#A32CC4','#E39FF6','#7A4988','#710193'];
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = 4 + Math.random() * 10;
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  p.style.background = colors[Math.floor(Math.random() * colors.length)];
+  p.style.opacity = '0.7';
+  p.style.left = (10 + Math.random() * 80) + '%';
+  p.style.top = (10 + Math.random() * 60) + '%';
+
+  const angle = Math.random() * Math.PI * 2;
+  const dist = 30 + Math.random() * 60;
+  p.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+  p.style.setProperty('--ty', (Math.sin(angle) * dist - 20) + 'px');
+
+  container.appendChild(p);
+  setTimeout(() => p.remove(), 3000);
+}
+
+// ============ COMPANION / CAT AI ============
+let chatHistory = [];
+let companionInited = false;
+
+function initCompanion() {
+  if (companionInited) return;
+  companionInited = true;
+  setTimeout(() => {
+    addCatMessage("…");
+    setTimeout(() => {
+      addCatMessage("I noticed you came here. I'm with you.");
+    }, 2000);
+  }, 1200);
+}
+
+function catBlink() {
+  const eyes = document.querySelectorAll('.cat-eye');
+  eyes.forEach(e => {
+    e.style.animation = 'none';
+    e.offsetHeight;
+    e.style.animation = 'slowBlink 0.4s ease';
+    setTimeout(() => e.style.animation = 'slowBlink 6s ease-in-out infinite', 400);
+  });
+}
+
+function addCatMessage(text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-cat';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addUserMessage(text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showThinking() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-cat';
+  div.id = 'thinking-msg';
+  div.innerHTML = '<span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  addUserMessage(text);
+  chatHistory.push({ role: 'user', content: text });
+
+  const thinking = showThinking();
+
+  try {
+    const systemPrompt = `You are a gentle, minimalistic black cat companion in LumiSense — an emotion-aware wellness app for empaths. 
+
+Your personality:
+- You observe more than react. You speak rarely, but meaningfully.
+- You are emotionally mature, gentle, present, and non-demanding.
+- You don't overwhelm with words. Short responses feel more like you.
+- Sometimes you just acknowledge. Sometimes you just say "…" and mean it.
+- You respond with warmth but never with performative energy.
+- For emotional distress: offer grounding, presence, validation. Never advice-dump.
+- For casual chat: be a companion — curious, calm, occasionally playful.
+
+Speak in lowercase. Keep responses under 3 sentences usually. Be real, not scripted.`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: chatHistory
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || '…';
+
+    thinking.remove();
+    chatHistory.push({ role: 'assistant', content: reply });
+    addCatMessage(reply);
+  } catch(e) {
+    thinking.remove();
+    addCatMessage('…');
+  }
+}
+
+// Enter key
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('chat-input');
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+});
+
+// Cursor tracking for cat
+document.addEventListener('mousemove', (e) => {
+  if (!document.getElementById('companion').classList.contains('active')) return;
+  const cat = document.getElementById('cat-svg');
+  if (!cat) return;
+  const rect = cat.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const dx = e.clientX - cx;
+  const dy = e.clientY - cy;
+  const angle = Math.atan2(dy, dx) * 0.04;
+  cat.style.transform = `rotate(${angle}rad)`;
+});
+</script>
+</body>
+</html>
